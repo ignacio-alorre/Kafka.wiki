@@ -9,7 +9,7 @@ Ideal Scenario
 
 In this scenario what we want is to have a ```Consumer``` which is not continuously online, and every time it comes back online reads **just** the newly pushed messages on the topic.
 
-If you start a new consumer group (i.e. one for which there are no existing offsets stored in Kafka), you have to choose if the consumer should be starting from the ```EARLIEST``` possible messages (the oldest message still available in the topic) or from the ```LATEST``` (only messages that produced from now on).
+If you start a new consumer group (i.e. one for which there are no existing offsets stored in Kafka), you have to choose if the consumer should be starting from the ```EARLIEST``` possible messages (**the oldest message still available in the topic**) or from the ```LATEST``` (**only messages that produced from now on**). For this reason it is not recommended to start a consumer with ```LATEST``` since you will be missing all existing messages in the topic.
 
 Is there a better solution than switching the ```AUTO_OFFSET_RESET_CONFIG``` after the first time I run the consumer?
 
