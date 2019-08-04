@@ -4,7 +4,7 @@ Command to create a new Topic in Kafka
 
 **Syntax to create Kafka Topic**
 
-```
+``` kafka
 kafka-topics.sh --create --zookeeper <ZOOKEEPER_URL:PORT> --replication-factor <NO_OF_REPLICATIONS> --partitions <NO_OF_PARTITIONS> --topic <TOPIC_NAME>
 ```
 
