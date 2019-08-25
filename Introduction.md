@@ -18,8 +18,9 @@ Communication between the clients and servers is done with a simple, high-perfor
 
 A topic is a category or feed name to which messages are published. For each topic, the ```Kafka``` cluster maintains a partitioned log that looks like this:
 
-<img src="/blob/master/_img/intro/kf2.png" alt="kf2" width="350"/>
-
+<img src="/master/_img/intro/kf2.png" alt="kf2" width="350"/>
+<img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf2.png" alt="kf2" width="350"/>
+<img src="/Kafka/blob/master/_img/intro/kf2.png" alt="kf2" width="350"/>
 
 
 
