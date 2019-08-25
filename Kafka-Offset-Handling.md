@@ -1,6 +1,6 @@
 ### How does Kafka store offsets for each topic
 
-
+**Unfinished**
 
 **
 Kafka store the offset commits in a topic, when consumer commit the offset, kafka publish a commit offset message to a "commit-log" topic and keep an in-memory structure that mapped group/topic/partition to the latest offset for fast retrieval. More design information could be found in this page about offset management.
