@@ -14,7 +14,11 @@ At a high level, producers send messages over the network to the Kafka cluster w
 Communication between the clients and servers is done with a simple, high-performance, language agnostic [TCP protocol](https://cwiki.apache.org/confluence/display/KAFKA/A+Guide+To+The+Kafka+Protocol).
 
 
+### Topics and Logs
 
+A topic is a category or feed name to which messages are published. For each topic, the ```Kafka``` cluster maintains a partitioned log that looks like this:
+
+<img src="/blob/master/_img/intro/kf2.png" alt="kf2" width="350"/>
 
 
 
