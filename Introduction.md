@@ -9,7 +9,9 @@ Kafka is a distributed, partitioned, replicated commit log service. It provides 
 
 At a high level, producers send messages over the network to the Kafka cluster which in turns serves them up to consumers like this:
 
-<img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf1.png" alt="kf1" width="400"/>
+<img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf1.png" alt="kf1" width="350"/>
+
+Communication between the clients and servers is done with a simple, high-performance, language agnostic [TCP protocol](https://cwiki.apache.org/confluence/display/KAFKA/A+Guide+To+The+Kafka+Protocol).
 
 
 
