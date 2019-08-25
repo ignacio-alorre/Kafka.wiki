@@ -1,0 +1,22 @@
+Kafka is a distributed, partitioned, replicated commit log service. It provides the functionality of a messaging system, but with a unique design.
+
+**Basic messaging terminology**
+
+* Kafka maintains feeds of messages in categories called ```topics```
+* We'll call processes that publish messages to a Kafka topic ```producers```
+* We'll call processes that subscribe to topics and process the feed of published messages ```consumers```
+* Kafka is run as a cluster compised of one or more servers, each of which is called a ```broker```
+
+At a high level, producers send messages over the network to the Kafka cluster which in turns serves them up to consumers like this:
+
+
+
+
+
+
+
+
+
+Sources:
+
+* https://kafka.apache.org/090/documentation.html
