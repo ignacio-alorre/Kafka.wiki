@@ -65,8 +65,8 @@ Possible messaging models depending on consumers distribution among consumer gro
 * More commonly, however, we have found that **topics have a small number of consumer groups, one for each "logical subscriber"**. **Each group** is **composed** of **many consumer instances for scalability and fault tolerance**. This is nothing more than publish-subscribe semantics where the subscriber is cluster of consumers instead of a single process.
 
 
-<img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf3.png" alt="kf3" width="400"/>
-*A two server Kafka cluster hosting four partitions (P0-P3) with two consumer groups. Consumer group A has two consumer instances and group B has four.*
+<img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf3.png" alt="kf3" width="400"/><br>
+_A two server Kafka cluster hosting four partitions (P0-P3) with two consumer groups. Consumer group A has two consumer instances and group B has four._
 
 
 Kafka has stronger ordering guarantees than a traditional messaging system, too.
