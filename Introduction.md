@@ -33,7 +33,7 @@ The partitions in the log serve several purposes:
 * They **allow the log to scale beyond a size** that will fit on a **single server**. **Each individual partition must fit on the servers that host it**, but a topic may have many partitions so it can handle an arbitrary amount of data. 
 * They act as the **unit of parallelism**.
 
-**Distribution**
+### Distribution
 
 The **partitions** of the log **are distributed over the servers in the Kafka cluster** with each server handling data and requests for a share of the partitions. **Each partition** is **replicated across a configurable number of servers** for **fault tolerance**.
 
@@ -41,11 +41,11 @@ The **partitions** of the log **are distributed over the servers in the Kafka cl
 * If the **leader fails**, **one** of the **followers** will automatically **become** the new **leader**. 
 * **Each server** acts as a **leader for** some of **its partitions** and a **follower for others** so load is well balanced within the cluster.
 
-**Producers**
+### Producers
 
 Producers **publish data to the topics** of their choice. The producer is **responsible** for choosing which message to **assign** to which **partition within the topic**. This **can be done in a round-robin fashion** simply to **balance load OR** it can be done **according** to some **semantic partition function** (say based on **some key** in the message). 
 
-**Consumers**
+### Consumers
 
 Messaging traditionally has two models: [https://en.wikipedia.org/wiki/Message_queue](queuing) and [https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern](publish-subscribe). 
 
@@ -66,16 +66,25 @@ Possible messaging models depending on consumers distribution among consumer gro
 
 
 <img src="/ignacio-alorre/Kafka/blob/master/_img/intro/kf3.png" alt="kf3" width="400"/><br>
-_A two server Kafka cluster hosting four partitions (P0-P3) with two consumer groups. Consumer group A has two consumer instances and group B has four._
-
+_A two server Kafka cluster hosting four partitions (P0-P3) with two consumer groups. Consumer group A has two consumer instances and group B has four._<br><br>
 
 Kafka has stronger ordering guarantees than a traditional messaging system, too.
 
-A traditional queue retains messages in-order on the server, and if multiple consumers consume from the queue then the server hands out messages in the order they are stored. However, although the server hands out messages in order, the messages are delivered asynchronously to consumers, so they may arrive out of order on different consumers. This effectively means the ordering of the messages is lost in the presence of parallel consumption. Messaging systems often work around this by having a notion of "exclusive consumer" that allows only one process to consume from a queue, but of course this means that there is no parallelism in processing.
+A traditional queue retains messages in-order on the server, and if multiple consumers consume from the queue then the server hands out messages in the order they are stored. However, **although** the **server hands out messages in order**, the **messages are delivered asynchronously to consumers**, so they **may arrive out of order on different consumers**. This effectively means the **ordering** of the messages is **lost** in the **presence of parallel consumption**. Messaging systems often work around this by having a notion of "exclusive consumer" that allows only one process to consume from a queue, but of course this means that there is no parallelism in processing.
 
-Kafka does it better. By having a notion of parallelism—the partition—within the topics, Kafka is able to provide both ordering guarantees and load balancing over a pool of consumer processes. This is achieved by assigning the partitions in the topic to the consumers in the consumer group so that each partition is consumed by exactly one consumer in the group. By doing this we ensure that the consumer is the only reader of that partition and consumes the data in order. Since there are many partitions this still balances the load over many consumer instances. Note however that there cannot be more consumer instances in a consumer group than partitions.
+Kafka does it better. By having a notion of parallelism (the partition within the topics), **Kafka** is able to **provide** both **ordering guarantees** and **load balancing** over a pool of consumer processes. This is **achieved** by **assigning** the **partitions in the topic** to the **consumers** in the **consumer group** so that **each partition is consumed by exactly one consumer in the group**. By doing this we **ensure** that the **consumer** is the **only reader of that partition** and **consumes** the **data in order**. Since there are many partitions this still balances the load over many consumer instances. Note however that there **cannot be more consumer instances in a consumer group than partitions**.
 
-Kafka only provides a total order over messages within a partition, not between different partitions in a topic. Per-partition ordering combined with the ability to partition data by key is sufficient for most applications. However, if you require a total order over messages this can be achieved with a topic that has only one partition, though this will mean only one consumer process per consumer group.
+**Kafka only provides a total order over messages within a partition, not between different partitions in a topic**. Per-partition ordering combined with the ability to partition data by key is sufficient for most applications. However, if you require a total order over messages this can be achieved with a topic that has only one partition, though this will mean only one consumer process per consumer group.
+
+### Guarantees
+
+At a high-level Kafka gives the following guarantees:
+
+* **Messages** **sent** by a **producer** to a **particular topic partition** will be **appended in the order they are sent**. That is, if a **message M1** is **sent** by the **same producer** as a **message M2**, and **M1 is sent first**, then **M1** will have a **lower offset than M2** and **appear earlier in the log**.
+
+* A **consumer** instance **sees messages** in the **order they are stored in the log**.
+
+* For a **topic** with **replication factor N**, we will **tolerate** up to **N-1 server failures without losing any messages** committed to the log.
 
 
 Sources:
