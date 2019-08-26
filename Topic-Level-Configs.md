@@ -25,7 +25,7 @@ bin/kafka-configs.sh --zookeeper localhost:2181  --entity-type topics --entity-n
     --alter --delete-config max.message.bytes
 ```
 
-The following are the topic-level configurations. The server's default configuration for this property is given under the Server Default Property heading. A given server default config value only applies to a topic if it does not have an explicit topic config override. The description for each parameter can be found [https://kafka.apache.org/documentation/#topicconfigs](here)
+The following are the topic-level configurations. The server's default configuration for this property is given under the Server Default Property heading. A given server default config value only applies to a topic if it does not have an explicit topic config override. The description for each parameter can be found [here](https://kafka.apache.org/documentation/#topicconfigs)
 
 * cleanup.policy
 * compression.type
