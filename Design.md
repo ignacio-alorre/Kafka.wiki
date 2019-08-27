@@ -96,7 +96,7 @@ Keeping track of what has been consumed is one of the key performance points of 
 
 There is a side benefit of this decision. A **consumer can** deliberately **rewind back to an old offset and re-consume data**. This violates the common contract of a queue, but turns out to be an essential feature for many consumers. For example, if the consumer code has a bug and is discovered after some messages are consumed, the consumer can re-consume those messages once the bug is fixed.
 
-**Offline Data Load**
+<u>**Offline Data Load**</u>
 
 Scalable persistence allows for the possibility of consumers that only periodically consume such as batch data loads that periodically bulk-load data into an offline system such as Hadoop or a relational data warehouse.
 In the case of Hadoop we parallelize the data load by splitting the load over individual map tasks, one for each node/topic/partition combination, allowing full parallelism in the loading. Hadoop provides the task management, and tasks which fail can restart without danger of duplicate data—they simply restart from their original position.
