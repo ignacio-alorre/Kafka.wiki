@@ -1,4 +1,4 @@
-### Motivation
+### [Motivation](https://kafka.apache.org/documentation/#majordesignelements)
 
 We designed Kafka to be able to act as a unified platform for handling all the real-time data feeds a large company might have. To do this we had to think through a fairly broad set of use cases.
 
@@ -60,6 +60,55 @@ In some cases the bottleneck is actually not CPU or disk but network bandwidth. 
 Kafka supports this with an efficient batching format. A **batch of messages** can be clumped together **compressed and sent to the server in this form**. This **batch of messages** will be written in **compressed form** and will **remain compressed in the log** and will only be **decompressed by the consumer**.
 
 Kafka supports GZIP, Snappy, LZ4 and ZStandard compression protocols. More details on compression can be found [here](https://cwiki.apache.org/confluence/display/KAFKA/Compression).
+
+### [The Producer](https://kafka.apache.org/documentation/#theproducer)
+
+**Load balancing**
+
+The **producer sends data** directly to the **broker** that is the **leader** for the partition without any intervening routing tier. To help the producer do this **all Kafka nodes can answer** a request for metadata about **which servers are alive** and where the **leaders for the partitions of a topic** are at any given time to allow the producer to appropriately direct its requests.
+
+The **client controls** which **partition it publishes messages to**. This **can be** done at **random**, implementing a kind of **random load balancing**, or it can be done by some **semantic partitioning function**. We expose the interface for semantic partitioning by **allowing the user to specify a key to partition by** and using this to hash to a partition (there is also an option to override the partition function if need be). **For example if the key** chosen was a **user_id** then **all data** for a **given user would be sent to the same partition**. This in turn will allow consumers to make locality assumptions about their consumption. This style of partitioning is explicitly designed to allow locality-sensitive processing in consumers.
+
+**Asynchronous send**
+
+Batching is one of the big drivers of efficiency, and to **enable batching** the **Kafka producer** will attempt to **accumulate data in memory** and to **send out larger batches in a single request**. The **batching** can be **configured** to accumulate no more than a fixed number of messages and to **wait no longer than some fixed latency** bound (say 64k or 10 ms). This **allows the accumulation** of **more bytes to send, and few larger I/O operations on the servers**. This **buffering** is **configurable** and gives a mechanism to **trade off a small amount of additional latency for better throughput**.
+
+Details on [configuration](https://kafka.apache.org/documentation/#producerconfigs) and the [api](http://kafka.apache.org/082/javadoc/index.html?org/apache/kafka/clients/producer/KafkaProducer.html) for the producer.
+
+
+### [The Consumer](https://kafka.apache.org/documentation/#theconsumer)
+
+The Kafka consumer works by issuing **"fetch" requests to the brokers leading the partitions it wants to consume**. The **consumer specifies** its **offset in** the **log** with each request and **receives back a chunk of log beginning from that position**. The consumer thus has significant **control over this position and can rewind it to re-consume data** if need be.
+
+**Push vs. Pull**
+
+An initial question we considered is whether consumers should pull data from brokers or brokers should push data to the consumer. In this respect Kafka follows a combined design, where data is pushed to the broker from the producer and pulled from the broker by the consumer. A push-based system has difficulty dealing with diverse consumers as the broker controls the rate at which data is transferred. 
+
+The goal is generally for the consumer to be able to consume at the maximum possible rate; unfortunately, in a push system this means the consumer tends to be overwhelmed when its rate of consumption falls below the rate of production. A pull-based system has the nicer property that the consumer simply falls behind and catches up when it can. This can be mitigated with some kind of backoff protocol by which the consumer can indicate it is overwhelmed, but getting the rate of transfer to fully utilize (but never over-utilize) the consumer is trickier than it seems.
+
+Another **advantage** of a **pull-based system** is that it lends itself to **aggressive batching of data sent to the consumer**. A **push-based system** must **choose** to either **send a request immediately or accumulate more data** and then send it later **without knowledge** of whether the **downstream consumer will be able** to immediately **process** it. If tuned for low latency, this will result in sending a single message at a time only for the transfer to end up being buffered anyway, which is wasteful. A **pull-based design** fixes this as the **consumer always pulls all available messages after its current position in the log** (or up to some configurable max size). So one gets optimal batching without introducing unnecessary latency.
+
+The **deficiency of a naive pull-based system** is that if the **broker has no data** the **consumer** may **end up polling in a tight loop**, effectively busy-waiting for data to arrive. **To avoid this** we have **parameters** in our **pull request** that **allow** the **consumer request to block in a "long poll"** waiting until data arrives (and optionally waiting until a given number of bytes is available to ensure large transfer sizes).
+
+**Consumer Position**
+
+Keeping track of what has been consumed is one of the key performance points of a messaging system. In Kafka our **topic is divided into a set of totally ordered partitions**, **each** of which is **consumed by** exactly **one consumer within each subscribing consumer group** at any given time. This means that the **position of a consumer** in each partition is just a **single integer**, the **offset of the next message to consume**. This makes the state about what has been consumed very small, **just one number for each partition**. This **state** can be **periodically checkpointed**. This makes the equivalent of message acknowledgements very cheap.
+
+There is a side benefit of this decision. A **consumer can** deliberately **rewind back to an old offset and re-consume data**. This violates the common contract of a queue, but turns out to be an essential feature for many consumers. For example, if the consumer code has a bug and is discovered after some messages are consumed, the consumer can re-consume those messages once the bug is fixed.
+
+**Offline Data Load**
+
+Scalable persistence allows for the possibility of consumers that only periodically consume such as batch data loads that periodically bulk-load data into an offline system such as Hadoop or a relational data warehouse.
+In the case of Hadoop we parallelize the data load by splitting the load over individual map tasks, one for each node/topic/partition combination, allowing full parallelism in the loading. Hadoop provides the task management, and tasks which fail can restart without danger of duplicate data—they simply restart from their original position.
+
+Static Membership
+Static membership aims to improve the availability of stream applications, consumer groups and other applications built on top of the group rebalance protocol. The rebalance protocol relies on the group coordinator to allocate entity ids to group members. These generated ids are ephemeral and will change when members restart and rejoin. For consumer based apps, this "dynamic membership" can cause a large percentage of tasks re-assigned to different instances during administrative operations such as code deploys, configuration updates and periodic restarts. For large state applications, shuffled tasks need a long time to recover their local states before processing and cause applications to be partially or entirely unavailable. Motivated by this observation, Kafka’s group management protocol allows group members to provide persistent entity ids. Group membership remains unchanged based on those ids, thus no rebalance will be triggered.
+If you want to use static membership,
+
+Upgrade both broker cluster and client apps to 2.3 or beyond, and also make sure the upgraded brokers are using inter.broker.protocol.version of 2.3 or beyond as well.
+Set the config ConsumerConfig#GROUP_INSTANCE_ID_CONFIG to a unique value for each consumer instance under one group.
+For Kafka Streams applications, it is sufficient to set a unique ConsumerConfig#GROUP_INSTANCE_ID_CONFIG per KafkaStreams instance, independent of the number of used threads for an instance.
+If your broker is on an older version than 2.3, but you choose to set ConsumerConfig#GROUP_INSTANCE_ID_CONFIG on the client side, the application will detect the broker version and then throws an UnsupportedException. If you accidentally configure duplicate ids for different instances, a fencing mechanism on broker side will inform your duplicate client to shutdown immediately by triggering a org.apache.kafka.common.errors.FencedInstanceIdException. For more details, see KIP-345
 
 
 
