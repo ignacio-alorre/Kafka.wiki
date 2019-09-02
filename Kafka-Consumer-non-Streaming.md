@@ -75,6 +75,7 @@ Complete list of attributes for ConsumerConfig:
 * **AUTO_COMMIT_INTERVAL_MS_CONFIG**: The frequency in milliseconds that the consumer offsets are committed to Kafka. Relevant if ```ENABLE_AUTO_COMMIT_CONFIG``` is turned on.
 
 * **AUTO_OFFSET_RESET_CONFIG**: What to do when there is no initial offset in Kafka or if an offset is out of range:
+**The code gives troubles unless we have one of this 3 options: latest, earliest, none**
   * **smallest**: automatically reset the offset to the smallest offset
   * **largest**: automatically reset the offset to the largest offset
   * **disable**: throw exception to the consumer if no previous offset is found for the consumer's group
