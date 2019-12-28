@@ -71,6 +71,30 @@ The role of Kafka’s Producer API is to wrap the two producers – kafka.produc
 
 Even though both are used for real-time processing, Kafka is scalable and ensures message durability.
 
+
+### What is the difference between partition and replica of a topic in Kafka cluster?
+
+**Partitions**: A single piece of a Kafka topic. The number of partitions is configurable on a per topic basis. More partitions allow for great parallelism when reading from the topics. The number of partitions determines how many consumers you have in a consumer group. This partition number is somewhat hard to determine until you know how fast you are producing data and how fast you are consuming the data. If you have a topic that you know will be high volume, you will need to have more partitions.
+
+**Replicas**: These are copies of the partitions. They are never written to or read. Their only purpose is for data redundancy. If your topic has n replicas, n-1 brokers can fail before there is any data loss. Additionally, you cannot have a topic with a replication factor greater than the number of brokers that you have.
+
+### What is Geo-Replication in Kafka?
+```Kafka MirrorMaker``` provides geo-replication support for your clusters. With MirrorMaker, messages are replicated across multiple datacenters or cloud regions. You can use this in active/passive scenarios for backup and recovery, or inactive/active scenarios to place data closer to your users, or support data locality requirements.
+
+### What is the benefits of Apache Kafka over the traditional techniques
+
+Apache Kafka has following benefits above traditional messaging technique:
+
+* **Fast**: A single Kafka broker can serve thousands of clients by handling megabytes of reads and writes per second
+* **Scalable**: Data are partitioned and streamlined over a cluster of machines to enable larger data
+* **Durable**: Messages are persistent and is replicated within the cluster to prevent data loss
+* **Distributed by Design**: It provides fault tolerance guarantees and durability
+
+### How does the process of Assigning partitions to broker works?
+
+When a consumer wants to join a group, it sends a JoinGroup request to the group coordinator. The first consumer to join the group becomes the group leader. The leader receives a list of all consumers in the group from the group coordinator and is responsible for assigning a subset of partitions to each consumer. It uses an implementation of PartitionAssignor to decide which partitions should be handled by which consumer.
+
+After deciding on the partition assignment, the consumer group leader sends the list of assignments to the Group Coordinator, which sends this information to all the consumers. Each consumer only sees his own assignment—the leader is the only client process that has the full list of consumers in the group and their assignments. This process repeats every time a rebalance happens.
 ------------------- 2 ------------
 
 ### How will you define Kafka?
