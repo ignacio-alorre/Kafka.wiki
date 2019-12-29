@@ -219,6 +219,7 @@ In one consumer group, each partition will be processed by one consumer only. Th
 <img src="/ignacio-alorre/Kafka/blob/master/_img/partitions/kaf3.png" alt="kaf3" width="300"/>
 
 
+**This one better delete**
 **4 - Are the partitions created by the broker, therefore not a concern for the consumers?**
 
 They're not, but you can see from 3 that it's totally useless to have more consumers than existing partitions, so it's your maximum parallelism level for consuming.
@@ -227,13 +228,25 @@ They're not, but you can see from 3 that it's totally useless to have more consu
 
 Yes, consumers save an offset per topic per partition. This is totally handled by Kafka, no worries about it.
 
+Kafka (to be specific Group Coordinator) takes care of the offset state by producing a message to an internal __consumer_offsets topic, this behavior can be configurable to manual as well by setting enable.auto.commit to false. In that case consumer.commitSync() and consumer.commitAsync() can be helpful for managing offset.
+
+More about Group Coordinator:
+
+* It's one of the elected broker in the cluster from Kafka server side.
+* Consumers interact with Group Coordinator for offset commits and fetch requests.
+* Consumer sends periodic heartbeats to Group Coordinator.
+
 **6 - What happens when a message is deleted from the queue? - For example: The retention was for 3 hours, then the time passes, how is the offset being handled on both sides?**
 
 If a consumer ever request an offset not available for a partition on the brokers (for example, due to deletion), it enters an error mode, and ultimately reset itself for this partition to either the most recent or the oldest message available (depending on the auto.offset.reset configuration value), and continue working.
 
+**another option
+
+If any consumer starts after retention period, messages will be consumed as per auto.offset.reset configuration which could be latest/earliest. technically it's latest(start processing new messages) because all the messages got expired by that time and retention is topic level configuration.
 
 //////////////////////////
 
+////////////////
 
 ------------------- 2 ------------
 
