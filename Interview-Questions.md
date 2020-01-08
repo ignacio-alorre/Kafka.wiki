@@ -250,7 +250,11 @@ If any consumer starts after retention period, messages will be consumed as per 
 
 ------------------- 2 ------------
 
+### How to determine the number of Partitions for a Topic in Kafka?
 
+
+
+////////////////////
 
 Sources:
 
